@@ -23,23 +23,26 @@ THE SOFTWARE.
 package cmd
 
 import (
+	"fmt"
+	"log/slog"
 	"os"
 
 	"github.com/J-Siu/go-dtquery/dq"
-	"github.com/J-Siu/go-helper-mini/ezlog"
 	"github.com/J-Siu/go-helper-mini/str"
+	"github.com/J-Siu/go-helper-mini/ver"
 	"github.com/spf13/cobra"
 )
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:     "go-dtquery",
-	Version: dq.Version,
+	Version: ver.BuildVersion(),
 	Short:   "Query Devtools version and page information",
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		debug, _ := cmd.Flags().GetBool("debug")
 		if debug {
-			ezlog.L.Println("Version: " + dq.Version)
+			fmt.Println("Version:", ver.BuildVersion())
+			slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})))
 		}
 	},
 	RunE: func(cmd *cobra.Command, args []string) (err error) {
@@ -51,7 +54,7 @@ var rootCmd = &cobra.Command{
 		err = devtools.Err
 		// Print out devtools
 		if err == nil {
-			ezlog.L.Println(str.Struct2String("devtools", devtools))
+			fmt.Println(str.Struct2String("devtools", devtools, true))
 		}
 		return err
 	},

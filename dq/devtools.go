@@ -26,7 +26,9 @@ package dq
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -34,13 +36,12 @@ import (
 	"time"
 
 	"github.com/J-Siu/go-helper-mini/basestruct"
-	"github.com/J-Siu/go-helper-mini/ezlog"
 	"github.com/J-Siu/go-helper-mini/str"
 )
 
 // DevTools ws/url info
 type DevTools struct {
-	basestruct.Embedded
+	basestruct.Base
 
 	Host string `json:"Host"`
 	Port int    `json:"Port"`
@@ -89,25 +90,27 @@ func (t *DevTools) GetVer() *DevTools {
 func (t *DevTools) GetTabs() *DevTools {
 	prefix := t.MyType + ".GetTabs"
 
-	ezlog.DebugStart(t.Debug, prefix)
+	slog.Debug(prefix + ": Start")
 	if t.CheckErrInit(prefix) {
 		urlTab, _ := url.JoinPath("http://", t.Url, "json")
 		t.Err = httpGetJson(urlTab, &t.Tabs, 2, t.Debug)
 		if t.Err == nil {
 			t.getPages()
 		}
+
 		if t.Debug {
-			ezlog.L.Println(prefix, str.Struct2String("Tabs", &t.Tabs))
+			slog.Debug(prefix + ": Tabs:")
+			fmt.Println(str.Struct2String("", t.Tabs, true))
 		}
 	}
-	ezlog.DebugEnd(t.Debug, prefix)
+	slog.Debug(prefix + ": End")
 	return t
 }
 
 // Filter page type from d.Tabs into d.Pages
 func (t *DevTools) getPages() *DevTools {
 	prefix := t.MyType + ".getPages"
-	ezlog.DebugStart(t.Debug, prefix)
+	slog.Debug(prefix + ": Start")
 	if t.CheckErrInit(prefix) {
 		if t.Err == nil {
 			// Only Keep "Page"
@@ -119,10 +122,11 @@ func (t *DevTools) getPages() *DevTools {
 			}
 		}
 		if t.Debug {
-			ezlog.L.Println(prefix, str.Struct2String("Pages", &t.Pages))
+			slog.Debug(prefix + ": Pages")
+			fmt.Println(str.Struct2String("", t.Pages, true))
 		}
 	}
-	ezlog.DebugEnd(t.Debug, prefix)
+	slog.Debug(prefix + ": End")
 	return t
 }
 
@@ -147,7 +151,8 @@ func httpGetJson[T any](urlStr string, jsonObjP *T, timeout int, debug bool) (er
 		err = json.Unmarshal(body, jsonObjP)
 	}
 	if debug {
-		ezlog.L.Println(prefix, str.Struct2String("body", jsonObjP))
+		slog.Debug(prefix + ": body")
+		fmt.Println(str.Struct2String("", jsonObjP, true))
 	}
 
 	return err

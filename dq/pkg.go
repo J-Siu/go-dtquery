@@ -24,7 +24,8 @@ THE SOFTWARE.
 package dq
 
 import (
-	"github.com/J-Siu/go-helper-mini/ezlog"
+	"fmt"
+
 	"github.com/J-Siu/go-helper-mini/str"
 )
 
@@ -38,7 +39,7 @@ func Get(host string, port int, debug bool) *DevTools {
 	d := devTools.New(host, port, debug).GetVer().GetTabs()
 	if d.Err == nil {
 		if debug {
-			ezlog.L.Println(str.Struct2String(prefix+": Pages", d))
+			fmt.Println(str.Struct2String(prefix+": Pages", d, true))
 		}
 	}
 	return d
